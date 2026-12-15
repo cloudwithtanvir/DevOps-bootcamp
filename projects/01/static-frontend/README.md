@@ -4,9 +4,15 @@ Build and publish a small static task-management website. This is the first hand
 
 ## 1. Project objective
 
-Use the supplied **HTML, CSS, and vanilla JavaScript** application, then deploy it using a cloud object-storage service and a CDN. Students may choose AWS, Azure, or Google Cloud.
+Build or choose a small static web application, then deploy it using a cloud object-storage service and a CDN. Students may choose AWS, Azure, or Google Cloud.
 
-The goal is to understand the difference between building a website and hosting/delivering it. The frontend does not need a backend, database, login system, or framework.
+**You have three valid ways to start:**
+
+1. **Use the provided Taskflow app** in this folder (recommended for the fastest start).
+2. **Use your own existing project**, as long as it can be published as static files.
+3. **Create a new project** of your choice using HTML, CSS, JavaScript, a static-site generator, or an AI coding assistant.
+
+You are welcome to use AI assistants and coding tools to brainstorm, generate, explain, debug, and improve your application. You are responsible for reviewing and testing generated code, understanding the files you deploy, and documenting any AI assistance. Do not upload API keys, credentials, personal data, or other secrets. The goal is to understand the difference between building a website and hosting/delivering it; a backend or database is not required.
 
 ## 2. Features
 
@@ -75,8 +81,8 @@ python3 -m http.server 8081
 
 ## 6. Implementation tasks
 
-1. Review the supplied static frontend and run it locally.
-2. Explain how HTML, CSS, and JavaScript work together.
+1. Choose your starting point: the supplied Taskflow app, your own static project, or a new project you create (AI coding assistants are allowed).
+2. Run the application locally and explain how its HTML, CSS, JavaScript, and any build output work together.
 3. Choose AWS, Azure, or Google Cloud.
 4. Create an object-storage bucket/container and upload the static files.
 5. Configure a CDN using the storage service as its origin.
@@ -94,7 +100,9 @@ Do not commit cloud access keys, credentials, or secrets to the repository. Clou
 
 Submit your own implementation and evidence:
 
-- **GitHub repository or project folder link** containing the HTML, CSS, JavaScript, and README.
+- **GitHub repository or project folder link** containing your application source, deployment instructions, and README.
+- **Project choice:** provided Taskflow, your own existing project, or a newly created project.
+- **AI/tool usage (if applicable):** briefly state which assistant/tool you used and what you used it for; explain how you reviewed and tested its output.
 - **Cloud provider selected** (AWS, Azure, or Google Cloud).
 - **Architecture diagram** showing browser, CDN, and object-storage origin.
 - **Public CDN URL** where the website can be opened.
@@ -120,6 +128,7 @@ If you have not completed the cloud deployment, submit your local implementation
 By completing this project, you should be able to:
 
 - Explain the difference between static frontend development and backend services.
+- Use an AI coding assistant responsibly to help create or troubleshoot a project, while validating the resulting code.
 - Describe how a browser loads HTML, CSS, and JavaScript.
 - Explain the role of object storage and a CDN.
 - Describe the request path from a browser through a CDN to an object-storage origin.
