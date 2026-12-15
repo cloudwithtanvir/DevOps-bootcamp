@@ -4,7 +4,7 @@ Build and publish a small static task-management website. This is the first hand
 
 ## 1. Project objective
 
-Create a responsive frontend using **HTML, CSS, and vanilla JavaScript**, then publish the static files using **Amazon S3 and Amazon CloudFront**.
+Use the supplied **HTML, CSS, and vanilla JavaScript** application, then deploy it using a cloud object-storage service and a CDN. Students may choose AWS, Azure, or Google Cloud.
 
 The goal is to understand the difference between building a website and hosting/delivering it. The frontend does not need a backend, database, login system, or framework.
 
@@ -17,40 +17,39 @@ The goal is to understand the difference between building a website and hosting/
 - Task summary statistics.
 - No framework, build tool, API, or backend required.
 
-Demo tasks are stored in browser memory and reset when the page is refreshed. This project is intentionally independent of any particular cloud provider; AWS is used for this hosting exercise.
+Demo tasks are stored in browser memory and reset when the page is refreshed. This project is intentionally independent of any particular cloud provider.
 
-## 3. Architecture
+## 3. Reference architecture
 
-### Target architecture
+### Generic architecture
 
 ```mermaid
 flowchart TD
-    U[User / Web Browser] -->|HTTPS request| CF[Amazon CloudFront]
-    CF -->|Origin request via OAC| S3[(Private Amazon S3 Bucket)]
-    S3 -->|Static assets: HTML, CSS, JS| CF
-    CF -->|Cached response over HTTPS| U
+    U[User / Web Browser] -->|HTTPS request| CDN[Cloud CDN]
+    CDN -->|Cache miss / origin fetch| OBJ[(Cloud Object Storage)]
+    OBJ -->|HTML, CSS, JavaScript| CDN
+    CDN -->|Cached response over HTTPS| U
 ```
 
-### Request flow
+### Cloud service mapping
 
-1. A user opens the CloudFront distribution URL in a browser.
-2. CloudFront receives the HTTPS request and checks its cache.
-3. If the requested object is not cached, CloudFront retrieves it from the S3 origin.
-4. CloudFront uses **Origin Access Control (OAC)** to access the private S3 bucket.
-5. S3 returns the static files (`index.html`, `styles.css`, and `app.js`).
-6. CloudFront caches the response and delivers it to the browser over HTTPS.
+| Cloud | Object storage | CDN / delivery service | Typical origin pattern |
+|---|---|---|---|
+| AWS | Amazon S3 | Amazon CloudFront | Private S3 REST origin with CloudFront OAC |
+| Microsoft Azure | Azure Blob Storage static website | Azure Front Door | Static website endpoint as an origin; configure HTTPS and origin restrictions where supported |
+| Google Cloud | Cloud Storage bucket | Cloud CDN | Backend bucket behind an external Application Load Balancer |
 
-### AWS components and responsibilities
+Choose **one** provider for the required deployment. The other two are extension options. Service features and private-origin capabilities differ, so follow the provider-specific guide rather than assuming the configurations are interchangeable.
 
-| Component | Responsibility |
-|---|---|
-| Amazon S3 | Stores the static website files as objects. |
-| Amazon CloudFront | CDN that delivers content through edge locations and supports HTTPS. |
-| CloudFront OAC | Allows CloudFront to access the private S3 origin without making the bucket public. |
-| Bucket policy | Grants the intended CloudFront distribution permission to read the objects. |
-| Browser | Downloads the files and renders/runs the website. |
+### Core request flow
 
-**Security principle:** Keep the S3 bucket private. Do not enable public bucket access for this architecture. Use the S3 REST origin with CloudFront OAC rather than relying on the S3 website endpoint.
+1. A user opens the CDN URL in a browser.
+2. The CDN receives the HTTPS request and checks its cache.
+3. If the object is not cached, the CDN retrieves it from the configured storage origin.
+4. The storage service returns the static files (`index.html`, `styles.css`, and `app.js`).
+5. The CDN caches the response and delivers it to the browser over HTTPS.
+
+**Security principle:** Prefer a private storage origin and a provider-supported origin identity/private connection where available. Do not assume that enabling static website hosting automatically provides private origin access. If a chosen provider's static website endpoint requires public reads, document that trade-off and use the provider's recommended private-origin pattern when the exercise requires private storage.
 
 ## 4. Run locally
 
@@ -62,6 +61,12 @@ python3 -m http.server 8080
 
 Open <http://localhost:8080>.
 
+If port 8080 is already in use, choose another port, for example:
+
+```bash
+python3 -m http.server 8081
+```
+
 ## 5. Project files
 
 - `index.html`: page structure.
@@ -71,40 +76,44 @@ Open <http://localhost:8080>.
 ## 6. Implementation tasks
 
 1. Review the supplied static frontend and run it locally.
-2. Understand how HTML, CSS, and JavaScript work together.
-3. Create an S3 bucket with a globally unique name.
-4. Keep Block Public Access enabled and configure the bucket as a private origin.
-5. Create a CloudFront distribution using the S3 bucket REST endpoint as its origin.
-6. Configure Origin Access Control (OAC) and the bucket policy to allow the distribution to read objects.
-7. Set `index.html` as the CloudFront default root object.
-8. Upload the static website files to S3.
-9. Open the CloudFront URL and test the website.
-10. Update the website, upload the changed files, and invalidate the relevant CloudFront cache paths when necessary.
+2. Explain how HTML, CSS, and JavaScript work together.
+3. Choose AWS, Azure, or Google Cloud.
+4. Create an object-storage bucket/container and upload the static files.
+5. Configure a CDN using the storage service as its origin.
+6. Configure HTTPS and the default root document (`index.html`).
+7. Configure origin access according to the selected provider. Keep storage private where the chosen architecture supports it.
+8. Test the CDN URL and all frontend interactions.
+9. Update one frontend file, upload the change, and invalidate or refresh the CDN cache.
+10. Record the architecture, access model, and any cost considerations.
 
-Do not commit AWS access keys, credentials, or secrets to the repository. Be aware that AWS resources may incur charges; review pricing and remove resources when the exercise is complete.
+See [CLOUD_DEPLOYMENT.md](./CLOUD_DEPLOYMENT.md) for provider-specific implementation paths.
+
+Do not commit cloud access keys, credentials, or secrets to the repository. Cloud resources may incur charges; review pricing and remove resources when the exercise is complete.
 
 ## 7. Student submission
 
-After completing the project, submit your own implementation and evidence. Your submission should include:
+Submit your own implementation and evidence:
 
-- **GitHub repository or project folder link** containing your HTML, CSS, JavaScript, and README.
-- **Architecture diagram** showing the browser, CloudFront, private S3 bucket, and the OAC access relationship.
-- **CloudFront URL** where the website can be opened (if you completed the AWS deployment).
-- **Screenshots** of the working website and the relevant S3/CloudFront configuration. Do not expose account IDs or sensitive information unnecessarily.
-- **Short explanation** (around 5–10 sentences) describing the request flow from the browser through CloudFront to S3, and why the S3 bucket is private.
-- **What you learned / challenges:** mention one issue you faced and how you solved it.
+- **GitHub repository or project folder link** containing the HTML, CSS, JavaScript, and README.
+- **Cloud provider selected** (AWS, Azure, or Google Cloud).
+- **Architecture diagram** showing browser, CDN, and object-storage origin.
+- **Public CDN URL** where the website can be opened.
+- **Screenshots** of the working website and relevant storage/CDN configuration. Hide account IDs and sensitive information.
+- **Short explanation** (around 5–10 sentences) describing the request flow, cache behavior, and how origin access is controlled.
+- **What you learned / challenges:** mention one issue and how you solved it.
 
 ### Submission checklist
 
 - [ ] Website works locally.
-- [ ] Website is responsive and its main interactions work.
-- [ ] Static files are stored in S3.
-- [ ] CloudFront serves the website over HTTPS.
-- [ ] S3 bucket remains private and CloudFront uses OAC.
-- [ ] Architecture diagram and evidence are included.
-- [ ] README explains how to run and deploy the project.
+- [ ] Main interactions work and layout is responsive.
+- [ ] Static files are stored in cloud object storage.
+- [ ] CDN serves the website over HTTPS.
+- [ ] Default root document is configured.
+- [ ] Origin access model is understood and documented.
+- [ ] Updated content is visible after cache invalidation/refresh.
+- [ ] Architecture diagram, screenshots, and deployment notes are included.
 
-**Submit your work:** Share your GitHub project link, CloudFront URL (if deployed), architecture diagram, and screenshots with the instructor using the bootcamp's agreed submission channel. If you have not deployed to AWS yet, submit your local implementation and architecture first, and clearly mark the AWS deployment as pending.
+If you have not completed the cloud deployment, submit your local implementation and architecture first, and clearly mark the deployment as pending.
 
 ## 8. Learning outcomes
 
@@ -113,8 +122,9 @@ By completing this project, you should be able to:
 - Explain the difference between static frontend development and backend services.
 - Describe how a browser loads HTML, CSS, and JavaScript.
 - Explain the role of object storage and a CDN.
-- Describe the request path from a browser through CloudFront to an S3 origin.
-- Explain why a private S3 bucket with CloudFront OAC is preferable to a public bucket for this design.
+- Describe the request path from a browser through a CDN to an object-storage origin.
+- Explain cache behavior, HTTPS, and origin access controls.
+- Compare the object-storage/CDN building blocks across AWS, Azure, and Google Cloud.
 
 ## 9. Scope and limitations
 
